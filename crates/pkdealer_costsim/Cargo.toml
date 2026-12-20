@@ -8,7 +8,7 @@ repository.workspace = true
 description = "Offline token-accounting and notional-cost analysis over recorded pkdealer arena sessions (EPIC-44 Phase 0)"
 keywords = ["poker", "llm", "tokens", "cost", "analysis"]
 categories = ["games", "command-line-utilities"]
-rust-version = "1.85"
+rust-version = "1.100.1"
 
 [lib]
 path = "src/lib.rs"
@@ -18,7 +18,7 @@ name = "pkdealer_costsim"
 path = "src/main.rs"
 
 [dependencies]
-pkcore = "0.11.0"
+pkcore = { version = "0.25.1", features = ["hand-histories"] }
 pkdealer_pricing = { version = "0.1.16", path = "../pkdealer_pricing" }
 clap = { version = "4", features = ["derive", "env"] }
 serde = { version = "1", features = ["derive"] }

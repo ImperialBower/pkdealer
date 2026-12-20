@@ -5,6 +5,61 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.27] - 2026-12-20
+
+### Changed
+
+- **Upgraded to `pkcore` 0.25.1** (from 0.11.0) and `rand` 0.10 (from 0.9),
+  for pkcore EPIC-124a, Phase 4. Crates that use pkcore now need Rust
+  `1.100.1`, so their `rust-version`, the CI matrix and the README move to
+  it. Code changes:
+  - pkcore `0.15` made its default features lean. Each crate now asks for
+    what it uses: `hand-histories` (service, client, boss, costsim),
+    `persistence` (agent_rules for `BotProfile::from_file`, client for
+    `HandCollection::save`), `bot-profiles` (client). Before, the service
+    and the client built only inside the workspace, which turned these on
+    for them.
+  - The service and the demo move the button with
+    `PokerSession::advance_button()` in place of `table.button_up()`. It
+    refuses during a hand; the service logs that and goes on.
+  - `rand` 0.10: `random*()` moved to `RngExt`, and
+    `SmallRng::from_os_rng()` became `rand::make_rng()`.
+  - Clippy fixes that the newer `rust-version` turns on (`map_or_default`,
+    `if let` chains). Behaviour is unchanged.
+  - `deny.toml` drops the `RUSTSEC-2023-0089` ignore: pkcore no longer pulls
+    in `atomic-polyfill`.
+
+  What changes with no pkdealer code change:
+  - **`GetEventLog` has more lines.** A session hand now logs `ShuffleDeck`,
+    `NewHand`, and `AllFoldedTo` on a fold-win. A refused action logs
+    nothing. Hand-history records are unchanged, because unknown events
+    are skipped.
+  - **A losing `start_hand` racer no longer touches the live hand.** In
+    0.11, a second `start_hand` during a hand reshuffled the live deck
+    before it failed. Now it gets "A hand is in progress: end or abort it
+    first", and nothing changes.
+  - **Agents see more refusals.** pkcore `0.21` refuses a raise after a
+    short all-in (TDA 47-A, `BettingNotReopened`) and an act with no action
+    pending (`NoActionPending`). The agent fallback then checks or folds,
+    and the record marks the action as coerced, so cost and detector stats
+    shift a little.
+  - **The button follows TDA Rule 32.** With gaps at the table, the big
+    blind moves one player per hand, and the button or small blind can
+    sit on an empty chair.
+  - **Seeded `--equity fast` numbers changed.** pkcore `0.16` fixed a Monte
+    Carlo seed bug. `--outs on` no longer counts a made hand as the nuts.
+  - **Replay is stricter** (pkcore `0.17`). It errors when a recorded
+    amount disagrees with the engine. Old `generated/demo_*.yaml` files may
+    now fail `make audit`; record fresh ones.
+
+### Fixed
+
+- **A failed hand start no longer leaks into the next hand's record.** When
+  `start_hand` fails on an idle table (for example, a seat with no chips to
+  post its blind), pkcore `0.25.1` unwinds the hand but keeps the attempt in
+  the event log. The service now moves the record slice past it, so the
+  stale blind posts do not land in the next hand's history.
+
 ## [0.1.26] - 2026-08-30
 
 ### Changed

@@ -12,11 +12,7 @@ db-urls = ["https://github.com/rustsec/advisory-db"]
 yanked = "deny"
 # A list of advisory IDs to ignore. Note that ignored advisories will still
 # output a note when they are encountered.
-ignore = [
-    # atomic-polyfill is unmaintained (RUSTSEC-2023-0089) but there is no safe
-    # upgrade path — it is a transitive dependency of pkcore via postcard/heapless.
-    { id = "RUSTSEC-2023-0089", reason = "transitive dep of pkcore; no safe upgrade available upstream" },
-]
+ignore = []
 
 [licenses]
 # List of explicitly allowed licenses

@@ -246,19 +246,18 @@ pub async fn run(config: &RunConfig) -> Result<(), AgentBossError> {
 
     tracing::info!(endpoint = %config.endpoint, "boss online — polling for completed hands");
     loop {
-        if let Some(count) = session_hand_count(&mut client).await {
-            if count > last_count {
-                if let Some(payload) = export_payload(&mut client, &config.spectator_token).await {
-                    match ingest(&payload) {
-                        Ok(hands) => {
-                            let verdicts = assess(&hands, &params);
-                            let events = evaluate(&verdicts, labels.as_ref(), &mut flagged);
-                            observe(&metrics, &verdicts, &events);
-                            last_count = count;
-                        }
-                        Err(e) => tracing::warn!(error = %e, "skipping unparseable export"),
-                    }
+        if let Some(count) = session_hand_count(&mut client).await
+            && count > last_count
+            && let Some(payload) = export_payload(&mut client, &config.spectator_token).await
+        {
+            match ingest(&payload) {
+                Ok(hands) => {
+                    let verdicts = assess(&hands, &params);
+                    let events = evaluate(&verdicts, labels.as_ref(), &mut flagged);
+                    observe(&metrics, &verdicts, &events);
+                    last_count = count;
                 }
+                Err(e) => tracing::warn!(error = %e, "skipping unparseable export"),
             }
         }
         if config.once {

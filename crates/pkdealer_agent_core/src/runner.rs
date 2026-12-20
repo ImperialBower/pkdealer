@@ -277,8 +277,7 @@ async fn decide_and_act<A: PokerAgent>(
         .seats
         .iter()
         .find(|s| s.seat_number == u32::from(my_seat))
-        .map(|s| s.cards.clone())
-        .unwrap_or_default();
+        .map_or_default(|s| s.cards.clone());
     let my_chips = status
         .seats
         .iter()

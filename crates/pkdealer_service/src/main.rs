@@ -636,8 +636,7 @@ impl DealerService {
                     // `visibility`. Empty when the seat's token is unknown.
                     player_id: seat_to_token
                         .get(&i)
-                        .map(std::string::ToString::to_string)
-                        .unwrap_or_default(),
+                        .map_or_default(std::string::ToString::to_string),
                 });
             }
         }
@@ -827,8 +826,7 @@ impl DealerService {
                     .seats
                     .get_seat(seat_idx)
                     .filter(|s| !s.is_empty())
-                    .map(|s| s.player.handle.clone())
-                    .unwrap_or_default();
+                    .map_or_default(|s| s.player.handle.clone());
                 winners.push(WinnerInfo {
                     seat: u32::from(seat_idx),
                     player_name,
@@ -1514,12 +1512,11 @@ impl DealerServiceTrait for DealerService {
                 .table
                 .seats
                 .get_seat_mut(seat)
-                .map(|s| {
+                .map_or_default(|s| {
                     let n = s.player.handle.clone();
                     s.player = Player::default();
                     n
-                })
-                .unwrap_or_default();
+                });
 
             // Clean up the auth token AND any resume binding for the removed seat.
             // Drop any banked profit for this seat so a later occupant starts
@@ -1696,6 +1693,10 @@ impl DealerServiceTrait for DealerService {
                             "start_hand refused while table idle — table may be wedged \
                              (enable PKDEALER_REBUY_ON_BUST_ENABLED to top up busted seats)"
                         );
+                        // pkcore 0.25.1 (DEFECT_054): the failed attempt is
+                        // unwound but stays in the log; keep its blind posts
+                        // out of the next hand's record.
+                        guard.hand_event_log_start = guard.session.table.event_log.len();
                     }
                     (start_hand_response::Result::Error(e.to_string()), None)
                 }
@@ -1749,10 +1750,7 @@ impl DealerServiceTrait for DealerService {
         // the client submitted none, so the per-hand buffer keeps one entry per
         // voluntary action (1:1 with the replayed action list). Buffered only on
         // the success path below, after the action is accepted.
-        let agent_fidelity = proto_action
-            .agent
-            .map(proto_agent_to_pkcore)
-            .unwrap_or_default();
+        let agent_fidelity = proto_action.agent.map_or_default(proto_agent_to_pkcore);
 
         // Verify the token authorizes this seat before acquiring the broader lock.
         {
@@ -1985,7 +1983,7 @@ impl DealerServiceTrait for DealerService {
                             // EPIC-25: snapshot everything `end_hand()`/`reset()`
                             // will clear or mutate, BEFORE the call (mirrors
                             // demo.rs). `button` is captured here because
-                            // `button_up()` rotates it right after settlement.
+                            // `advance_button()` rotates it right after settlement.
                             let rec_hand_num = guard.session.hand_number as usize;
                             let rec_button = guard.session.table.button;
                             let rec_forced = guard.session.table.forced; // Copy
@@ -2046,7 +2044,12 @@ impl DealerServiceTrait for DealerService {
                                     // derive the SB/BB seats from `table.button`;
                                     // without this the button — and therefore the
                                     // blinds — stay pinned to the same seats forever.
-                                    guard.session.table.button_up();
+                                    // pkcore 0.25: the session moves it and logs
+                                    // `MoveButton`; it refuses only during a hand,
+                                    // which `end_hand` has just closed.
+                                    if let Err(e) = guard.session.advance_button() {
+                                        tracing::warn!(error = %e, "advance_button refused after end_hand");
+                                    }
 
                                     // EPIC-25: record the completed hand. Ending
                                     // stacks are read AFTER settlement; the rest
@@ -2501,13 +2504,12 @@ impl DealerServiceTrait for DealerService {
     ) -> Result<Response<GetSessionInfoResponse>, Status> {
         let guard = self.lock()?;
         let hands = &guard.recorder.hands;
-        let first_hand_id = hands.first().map(|h| h.hand.id.clone()).unwrap_or_default();
-        let last_hand_id = hands.last().map(|h| h.hand.id.clone()).unwrap_or_default();
+        let first_hand_id = hands.first().map_or_default(|h| h.hand.id.clone());
+        let last_hand_id = hands.last().map_or_default(|h| h.hand.id.clone());
         let record_dir = guard
             .record_file
             .as_ref()
-            .map(|p| p.display().to_string())
-            .unwrap_or_default();
+            .map_or_default(|p| p.display().to_string());
         Ok(Response::new(GetSessionInfoResponse {
             recording_enabled: true,
             hand_count: hands.len() as u32,
@@ -4014,6 +4016,58 @@ mod tests {
         assert!(
             lines_after > lines_before,
             "log should grow after start_hand: before={lines_before}, after={lines_after}"
+        );
+        Ok(())
+    }
+
+    /// pkcore 0.25.1 (DEFECT_054): a start that fails after posting a blind
+    /// refunds the chips but leaves the attempt in the log. The next hand's
+    /// record slice must start after it, or the stale blind posts land in
+    /// that hand's history.
+    #[tokio::test]
+    async fn dealer_service_failed_start_hand_moves_record_slice_past_the_attempt()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let service = make_service();
+        seat_two_players(&service).await?;
+        service
+            .seat_player(Request::new(SeatPlayerRequest {
+                name: "Carol".to_owned(),
+                chips: 1_000,
+                client_secret: String::new(),
+            }))
+            .await?;
+        // Two seats stay funded, so the service passes the start to pkcore;
+        // the big-blind seat has nothing to post, so pkcore refuses after
+        // the small blind is in.
+        {
+            let mut guard = service.lock()?;
+            let big_blind = guard.session.table.determine_big_blind();
+            if let Some(seat) = guard.session.table.seats.get_seat_mut(big_blind) {
+                seat.player.chips = 0;
+            }
+        }
+
+        let response = service
+            .start_hand(Request::new(StartHandRequest {}))
+            .await?
+            .into_inner();
+        assert!(matches!(
+            response.result,
+            Some(start_hand_response::Result::Error(_))
+        ));
+
+        let guard = service.lock()?;
+        assert!(!guard.session.is_hand_in_progress());
+        assert!(
+            guard.session.table.event_log.iter().any(|action| matches!(
+                action,
+                pkcore::casino::action::TableAction::HandAborted(_)
+            )),
+            "the start should reach pkcore and be aborted"
+        );
+        assert_eq!(
+            guard.session.table.event_log.len(),
+            guard.hand_event_log_start
         );
         Ok(())
     }

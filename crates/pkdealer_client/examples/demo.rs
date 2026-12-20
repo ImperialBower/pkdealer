@@ -25,7 +25,6 @@ use pkcore::casino::game::ForcedBets;
 use pkcore::casino::session::{PokerSession, SessionStep};
 use pkcore::casino::table::{Player, Seat, Seats, Table};
 use pkcore::hand_history::{HandCollection, HandHistory};
-use rand::SeedableRng;
 use rand::rngs::SmallRng;
 use rand::seq::SliceRandom;
 
@@ -34,7 +33,7 @@ const SMALL_BLIND: usize = 50;
 const BIG_BLIND: usize = 100;
 
 fn main() {
-    let mut rng = SmallRng::from_os_rng();
+    let mut rng: SmallRng = rand::make_rng();
 
     // ── Build a shuffled lineup of 9 bots ─────────────────────────────────────
     let mut pool = BotProfile::default_profiles();
@@ -306,7 +305,10 @@ fn main() {
             }
         }
 
-        session.table.button_up();
+        if let Err(e) = session.advance_button() {
+            eprintln!("failed to move the button: {e}");
+            break;
+        }
 
         // Print chip counts for surviving players.
         let survivors: Vec<_> = (0u8..9)

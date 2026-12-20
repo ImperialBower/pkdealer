@@ -8,11 +8,11 @@ repository.workspace = true
 description = "Shared gRPC agent infrastructure for pkdealer bot agents"
 keywords = ["poker", "grpc", "agent", "bot"]
 categories = ["games"]
-rust-version = "1.85"
+rust-version = "1.100.1"
 
 [dependencies]
 pkdealer_proto = { path = "../pkdealer_proto", version = "0.1.11" }
-pkcore = { version = "0.11.0" }
+pkcore = { version = "0.25.1" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net", "io-util", "sync"] }
 tonic = { version = "0.12", features = ["transport"] }
 async-trait = "0.1"
