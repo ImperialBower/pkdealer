@@ -91,7 +91,7 @@ The browser spectator lives in a separate repo: [`pkspectator`](https://github.c
 
 | Tool | Version | Install |
 |---|---|---|
-| Rust toolchain | ≥ 1.85 (edition 2024) | `rustup update stable` |
+| Rust toolchain | ≥ 1.100.1 (pkcore 0.25 needs it) | `rustup update stable` |
 | Rust nightly | for `cargo-udeps` only | `rustup toolchain install nightly` |
 | `cargo-deny` | latest | `cargo install cargo-deny` |
 | `cargo-udeps` | latest | `cargo install cargo-udeps` |

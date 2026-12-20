@@ -8,7 +8,7 @@ repository.workspace = true
 description = "gRPC service for poker dealer functionality"
 keywords = ["poker", "grpc", "dealer", "service"]
 categories = ["games"]
-rust-version = "1.94.1"
+rust-version = "1.100.1"
 
 [lib]
 name = "pkdealer_service"
@@ -19,7 +19,7 @@ name = "pkdealer_service"
 path = "src/main.rs"
 
 [dependencies]
-pkcore = "0.11.0"
+pkcore = { version = "0.25.1", features = ["hand-histories"] }
 pkdealer_proto = { version = "0.1.11", path = "../pkdealer_proto" }
 pkdealer_pricing = { version = "0.1.16", path = "../pkdealer_pricing" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }

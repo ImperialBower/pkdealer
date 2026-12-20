@@ -8,7 +8,7 @@ repository.workspace = true
 description = "gRPC client for poker dealer service"
 keywords = ["poker", "grpc", "dealer", "client"]
 categories = ["games"]
-rust-version = "1.94.1"
+rust-version = "1.100.1"
 
 [[bin]]
 name = "pkdealer_client"
@@ -28,6 +28,6 @@ name = "audit"
 path = "examples/audit.rs"
 
 [dev-dependencies]
-pkcore = "0.11.0"
-rand = "0.9"
+pkcore = { version = "0.25.1", features = ["bot-profiles", "hand-histories", "persistence"] }
+rand = "0.10"
 tokio-stream = { version = "0.1", features = ["net"] }

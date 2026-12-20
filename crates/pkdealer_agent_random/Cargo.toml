@@ -18,5 +18,5 @@ path = "src/main.rs"
 pkdealer_agent_core = { path = "../pkdealer_agent_core", version = "0.1.11" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 clap = { version = "4", features = ["derive", "env"] }
-rand = "0.9"
+rand = "0.10"
 async-trait = "0.1"

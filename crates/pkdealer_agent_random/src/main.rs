@@ -22,7 +22,7 @@ use std::process;
 use async_trait::async_trait;
 use clap::Parser;
 use pkdealer_agent_core::{AgentConfig, Decision, HandState, PokerAgent, run_agent};
-use rand::Rng;
+use rand::RngExt;
 
 /// Random-action poker bot that connects to a pkdealer gRPC service.
 #[derive(Debug, Parser)]
