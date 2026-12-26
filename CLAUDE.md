@@ -218,3 +218,6 @@ observability, developer workflow), and the EPIC doc convention.
   `index.md` files carry no frontmatter, except the root index's
   `okf_version`).
 
+## Cross-repository documents
+
+Plans that span repositories are in [`pkdocs`](https://github.com/ImperialBower/pkdocs) (`../pkdocs` when checked out beside this one), not in this repository's own docs.

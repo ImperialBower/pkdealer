@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-26
+* **Update**: [EPIC docs](/references/epic-docs.md) — the EPIC numbering registry moved from `pkcore/ROADMAP.md` to pkdocs.
+
 ## 2026-08-30
 * **Creation**: Added the [pkdealer_agent_boss](/crates/pkdealer_agent_boss.md) crate concept — the live blind detector (EPIC-70 Phase 4).
 * **Creation**: Added the [pkdealer_backchannel](/crates/pkdealer_backchannel.md) crate concept — the Vector-B collusion broker (EPIC-70).

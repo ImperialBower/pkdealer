@@ -4,7 +4,7 @@ title: EPIC design docs
 description: Design work is specified as numbered EPIC documents under docs/; closed EPICs carry a -CLOSED suffix.
 resource: https://github.com/ImperialBower/pkdealer/tree/main/docs
 tags: [docs, epics, process]
-timestamp: 2026-07-22T15:30:00Z
+timestamp: 2026-12-26T00:00:00Z
 ---
 
 All substantial design work is written up as a numbered `EPIC-NN_*.md`
@@ -14,8 +14,10 @@ sketches, phased Work Items, and a Verification block. Suffix conventions:
 `docs/TECHNICAL_DEBT.md` track outstanding work.
 
 Numbering is namespaced across the pkcore repo family in ten-blocks, registered
-in `pkcore/ROADMAP.md` ("EPIC Numbering Policy"): pkdealer owns 40–45 (block
-full) and 70–78. Check that registry before allocating a new number.
+in pkdocs [`reference/epic-numbering.md`](https://github.com/ImperialBower/pkdocs/blob/main/reference/epic-numbering.md):
+pkdealer owns 40–45 (block full) and 70–78. Claim a number there before you use
+it. Plans that span repositories also live in
+[pkdocs](https://github.com/ImperialBower/pkdocs).
 
 # Notable EPICs (as of 2026-07-22)
 

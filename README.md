@@ -394,6 +394,11 @@ Run `make help` to print a summary at any time.
 Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before contributing. All contributions are
 expected to follow the [Contributor Covenant](https://www.contributor-covenant.org/) v2.1.
 
+EPIC numbers are shared with the other ImperialBower repositories. Claim one in pkdocs
+[`reference/epic-numbering.md`](https://github.com/ImperialBower/pkdocs/blob/main/reference/epic-numbering.md)
+before you use it. Plans that span repositories are in
+[pkdocs](https://github.com/ImperialBower/pkdocs).
+
 ---
 
 ## License
